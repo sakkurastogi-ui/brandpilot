@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrandPilot — App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#0A0A0A; --white:#F8F6F1; --gold:#C9A84C; --gold-light:#E2C06A;
+  --gold-dim:rgba(201,168,76,0.15); --gray:#141414; --gray2:#1E1E1E;
+  --muted:#777; --border:rgba(255,255,255,0.07);
+  --green:#4CAF7D; --amber:#C9A84C; --red:#CF6679;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;}
+input,textarea,select,button{font-family:'DM Sans',sans-serif;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ══════════════════════════════
+   AUTH SCREENS
+══════════════════════════════ */
+.auth-wrap{display:flex;width:100%;min-height:100vh;}
+.auth-left{flex:1;background:var(--gray);border-right:1px solid var(--gold-dim);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px;position:relative;overflow:hidden;}
+.auth-left::before{content:'';position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.07),transparent 65%);}
+.auth-glow-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;border-radius:50%;border:1px solid var(--gold-dim);animation:spin 40s linear infinite;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.auth-brand{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;letter-spacing:.1em;margin-bottom:48px;position:relative;}
+.auth-brand span{color:var(--gold);}
+.auth-tagline{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,52px);font-weight:300;line-height:1.1;text-align:center;position:relative;}
+.auth-tagline em{font-style:italic;color:var(--gold);}
+.auth-sub{font-size:14px;color:var(--muted);margin-top:20px;text-align:center;max-width:340px;line-height:1.8;position:relative;}
+.auth-bullets{margin-top:44px;display:flex;flex-direction:column;gap:14px;position:relative;}
+.auth-bullet{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);}
+.auth-bullet::before{content:'✦';color:var(--gold);font-size:10px;}
+
+.auth-right{width:480px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;padding:60px 52px;}
+.auth-form-title{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:300;margin-bottom:6px;}
+.auth-form-title em{font-style:italic;color:var(--gold);}
+.auth-form-sub{font-size:13px;color:var(--muted);margin-bottom:40px;}
+.form-group{margin-bottom:20px;}
+.form-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px;}
+.form-input{width:100%;background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:13px 16px;font-size:14px;color:var(--white);outline:none;transition:border-color .2s;}
+.form-input:focus{border-color:rgba(201,168,76,.4);}
+.form-input::placeholder{color:#444;}
+.btn-auth{width:100%;padding:14px;background:var(--gold);color:var(--black);border:none;border-radius:2px;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;margin-top:8px;}
+.btn-auth:hover{background:var(--gold-light);transform:translateY(-1px);}
+.auth-switch{font-size:13px;color:var(--muted);margin-top:24px;text-align:center;}
+.auth-switch a{color:var(--gold);text-decoration:none;cursor:pointer;}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:24px 0;font-size:12px;color:#333;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.plan-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:24px;}
+.plan-opt{border:1px solid var(--border);border-radius:2px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;}
+.plan-opt:hover,.plan-opt.selected{border-color:var(--gold);background:rgba(201,168,76,.05);}
+.plan-opt-name{font-size:13px;font-weight:500;color:var(--white);margin-bottom:3px;}
+.plan-opt-price{font-size:11px;color:var(--gold);}
+.plan-opt-desc{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* ══════════════════════════════
+   APP SHELL
+══════════════════════════════ */
+.app-shell{display:flex;width:100%;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--gray);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);}
+.sidebar-logo-text{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;letter-spacing:.1em;}
+.sidebar-logo-text span{color:var(--gold);}
+.brand-switcher{padding:12px;border-bottom:1px solid var(--border);}
+.brand-select{width:100%;background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:8px 10px;font-size:12px;color:var(--white);outline:none;cursor:pointer;}
+.nav-section{padding:16px 12px 8px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#444;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:2px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .2s;margin:1px 0;}
+.nav-item:hover{background:var(--gray2);color:var(--white);}
+.nav-item.active{background:rgba(201,168,76,.1);color:var(--gold);}
+.nav-item-icon{font-size:14px;width:18px;text-align:center;}
+.sidebar-bottom{margin-top:auto;padding:16px 12px;border-top:1px solid var(--border);}
+.user-pill{display:flex;align-items:center;gap:10px;padding:8px;}
+.user-av{width:28px;height:28px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--black);flex-shrink:0;}
+.user-name{font-size:12px;color:var(--muted);}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--black);}
+.topbar{padding:20px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--black);z-index:10;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;}
+.topbar-title em{font-style:italic;color:var(--gold);}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.btn-sm{padding:8px 16px;border-radius:2px;font-size:12px;font-weight:500;letter-spacing:.06em;cursor:pointer;border:none;transition:all .2s;}
+.btn-gold{background:var(--gold);color:var(--black);}
+.btn-gold:hover{background:var(--gold-light);}
+.btn-outline{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.content-area{padding:32px;}
+
+/* TABS */
+.tab-row{display:flex;gap:4px;margin-bottom:28px;border-bottom:1px solid var(--border);padding-bottom:0;}
+.tab{padding:10px 18px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;}
+.tab:hover{color:var(--white);}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;}
+.stat-card{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:20px 22px;}
+.stat-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;line-height:1;color:var(--white);}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px;}
+.stat-sub.up{color:var(--green);}
+
+/* CONTENT CARDS */
+.content-grid{display:flex;flex-direction:column;gap:10px;}
+.content-card{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:18px 20px;display:flex;align-items:flex-start;gap:16px;transition:border-color .2s;}
+.content-card:hover{border-color:var(--gold-dim);}
+.content-emoji{width:44px;height:44px;background:var(--gray2);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.content-body{flex:1;}
+.content-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+.platform-badge{font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:1px;background:var(--gray2);color:var(--muted);}
+.status-badge{font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:1px;font-weight:500;}
+.s-approved{background:rgba(76,175,125,.12);color:var(--green);}
+.s-review{background:rgba(201,168,76,.12);color:var(--gold);}
+.s-draft{background:rgba(255,255,255,.05);color:#555;}
+.s-published{background:rgba(100,150,255,.12);color:#7BA7FF;}
+.content-text{font-size:13px;color:#aaa;line-height:1.6;}
+.content-date{font-size:11px;color:#444;margin-left:auto;}
+.content-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;}
+.act-btn{padding:6px 12px;border-radius:2px;font-size:11px;font-weight:500;cursor:pointer;border:none;transition:all .2s;letter-spacing:.04em;}
+
+/* CREATE PANEL */
+.create-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.panel{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:24px;}
+.panel-title{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.chip{padding:5px 12px;border-radius:1px;font-size:12px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;}
+.chip:hover,.chip.on{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.05);}
+.ai-textarea{width:100%;background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:12px 14px;font-size:13px;color:var(--white);resize:vertical;min-height:90px;outline:none;transition:border-color .2s;line-height:1.7;}
+.ai-textarea:focus{border-color:rgba(201,168,76,.4);}
+.ai-textarea::placeholder{color:#444;}
+.btn-generate{width:100%;padding:13px;background:var(--gold);color:var(--black);border:none;border-radius:2px;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-top:10px;transition:all .2s;}
+.btn-generate:hover{background:var(--gold-light);}
+.btn-generate:disabled{opacity:.5;cursor:not-allowed;}
+.output-box{background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:16px;min-height:140px;font-size:13px;color:#aaa;line-height:1.8;}
+.output-placeholder{color:#444;font-style:italic;}
+.output-actions{display:flex;gap:8px;margin-top:12px;}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day-name{text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#444;padding:8px 0;}
+.cal-cell{min-height:70px;background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:6px;transition:border-color .2s;}
+.cal-cell:hover{border-color:var(--gold-dim);}
+.cal-cell.today{border-color:rgba(201,168,76,.35);}
+.cal-num{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.cal-num.today-num{color:var(--gold);font-weight:500;}
+.cal-post{font-size:9px;padding:2px 5px;border-radius:1px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cp-ig{background:rgba(201,168,76,.15);color:var(--gold);}
+.cp-li{background:rgba(100,150,255,.12);color:#7BA7FF;}
+.cp-tw{background:rgba(100,200,150,.1);color:#6DC87A;}
+
+/* ANALYTICS */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.chart-box{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:24px;}
+.chart-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;}
+.bar{width:100%;border-radius:1px 1px 0 0;transition:height .4s ease;min-height:4px;}
+.bar-label{font-size:9px;color:#444;letter-spacing:.04em;}
+.donut-wrap{display:flex;align-items:center;gap:24px;}
+.donut-svg{flex-shrink:0;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;}
+.donut-item{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);}
+.donut-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* BRAND KIT */
+.kit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.kit-card{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:20px;}
+.kit-label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.color-swatches{display:flex;gap:8px;}
+.swatch{width:36px;height:36px;border-radius:2px;position:relative;cursor:pointer;}
+.swatch-name{font-size:9px;color:#444;margin-top:4px;text-align:center;}
+.font-preview{font-size:22px;color:var(--white);margin-bottom:4px;}
+.font-name{font-size:11px;color:var(--muted);}
+.tone-text{font-size:13px;color:#aaa;line-height:1.7;padding:12px;background:var(--gray2);border-radius:2px;border:1px solid var(--border);}
+
+/* APPROVAL */
+.approval-board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.board-col{background:var(--gray);border:1px solid var(--border);border-radius:2px;padding:14px;}
+.board-col-title{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:1px;margin-bottom:12px;text-align:center;}
+.bc-draft{background:rgba(255,255,255,.04);color:#555;}
+.bc-review{background:rgba(201,168,76,.1);color:var(--gold);}
+.bc-revision{background:rgba(207,102,121,.1);color:var(--red);}
+.bc-approved{background:rgba(76,175,125,.1);color:var(--green);}
+.board-card{background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.board-card:hover{border-color:var(--gold-dim);}
+.board-card-plat{font-size:10px;color:var(--muted);margin-bottom:6px;}
+.board-card-text{font-size:12px;color:#aaa;line-height:1.5;}
+.board-card-date{font-size:10px;color:#444;margin-top:8px;}
+
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal{background:var(--gray);border:1px solid var(--gold-dim);border-radius:2px;padding:36px;width:520px;max-width:90vw;position:relative;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;transition:color .2s;}
+.modal-close:hover{color:var(--white);}
+.modal-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:300;margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+
+/* NOTIFICATION */
+.notif{position:fixed;bottom:24px;right:24px;background:var(--gray);border:1px solid var(--gold-dim);border-radius:2px;padding:14px 20px;font-size:13px;color:var(--white);z-index:300;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px;}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif-gold{border-left:3px solid var(--gold);}
+
+/* LOADING */
+.typing{display:inline-flex;gap:4px;align-items:center;}
+.typing-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.4;animation:blink 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:.2s;}
+.typing-dot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ══ SIGNUP SCREEN ══ -->
+<div class="screen active" id="screen-signup">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-glow-ring"></div>
+      <div class="auth-brand">Brand<span>Pilot</span></div>
+      <div class="auth-tagline">Your brand.<br><em>Automated.</em><br>Elevated.</div>
+      <div class="auth-sub">The AI platform that writes, designs, approves and publishes your social content — across every platform.</div>
+      <div class="auth-bullets">
+        <div class="auth-bullet">AI writes content in your brand voice</div>
+        <div class="auth-bullet">Client approval workflow built in</div>
+        <div class="auth-bullet">Auto-publishes to 6 platforms</div>
+        <div class="auth-bullet">White-label reports for your clients</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Create your <em>account</em></div>
+      <div class="auth-form-sub">14-day free trial · No credit card required</div>
+
+      <div class="form-group">
+        <label class="form-label">Your name</label>
+        <input class="form-input" type="text" placeholder="e.g. Sarah Ahmed" id="signup-name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Work email</label>
+        <input class="form-input" type="email" placeholder="you@agency.com" id="signup-email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Agency / business name</label>
+        <input class="form-input" type="text" placeholder="e.g. Spark Social Agency" id="signup-agency">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Choose your plan</label>
+        <div class="plan-selector">
+          <div class="plan-opt" onclick="selectPlan(this,'starter')">
+            <div class="plan-opt-name">Starter</div>
+            <div class="plan-opt-price">$29/mo</div>
+            <div class="plan-opt-desc">1 brand</div>
+          </div>
+          <div class="plan-opt selected" onclick="selectPlan(this,'pro')">
+            <div class="plan-opt-name">Pro</div>
+            <div class="plan-opt-price">$99/mo</div>
+            <div class="plan-opt-desc">5 brands</div>
+          </div>
+          <div class="plan-opt" onclick="selectPlan(this,'agency')">
+            <div class="plan-opt-name">Agency</div>
+            <div class="plan-opt-price">$299/mo</div>
+            <div class="plan-opt-desc">Unlimited</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-auth" onclick="doSignup()">Start Free Trial →</button>
+      <div class="auth-switch">Already have an account? <a onclick="showScreen('screen-login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div class="screen" id="screen-login">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-glow-ring"></div>
+      <div class="auth-brand">Brand<span>Pilot</span></div>
+      <div class="auth-tagline">Welcome <em>back.</em></div>
+      <div class="auth-sub">Your brands, your clients, your content — all waiting for you.</div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Sign <em>in</em></div>
+      <div class="auth-form-sub">Good to have you back</div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="you@agency.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+      <div class="auth-switch">No account? <a onclick="showScreen('screen-signup')">Start free trial</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ONBOARDING SCREEN ══ -->
+<div class="screen" id="screen-onboard">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <div class="auth-glow-ring"></div>
+      <div class="auth-brand">Brand<span>Pilot</span></div>
+      <div class="auth-tagline">Set up your<br>first <em>brand.</em></div>
+      <div class="auth-sub">This takes 2 minutes. Your brand kit is used to make every piece of content automatically on-brand.</div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form-title">Brand <em>kit setup</em></div>
+      <div class="auth-form-sub">Step 1 of 1 — You can edit this anytime</div>
+      <div class="form-group">
+        <label class="form-label">Brand / client name</label>
+        <input class="form-input" type="text" placeholder="e.g. Lumina Coffee" id="brand-name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <select class="form-input" id="brand-industry" style="cursor:pointer;">
+          <option value="">Select industry…</option>
+          <option>Food & Beverage</option>
+          <option>Fashion & Apparel</option>
+          <option>Tech & SaaS</option>
+          <option>Health & Wellness</option>
+          <option>Real Estate</option>
+          <option>Finance</option>
+          <option>Education</option>
+          <option>Marketing Agency</option>
+          <option>E-commerce</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Brand tone of voice</label>
+        <div class="chip-row" id="tone-chips">
+          <div class="chip" onclick="toggleChip(this)">Friendly</div>
+          <div class="chip" onclick="toggleChip(this)">Professional</div>
+          <div class="chip" onclick="toggleChip(this)">Bold</div>
+          <div class="chip" onclick="toggleChip(this)">Playful</div>
+          <div class="chip" onclick="toggleChip(this)">Luxury</div>
+          <div class="chip" onclick="toggleChip(this)">Inspirational</div>
+          <div class="chip" onclick="toggleChip(this)">Educational</div>
+          <div class="chip" onclick="toggleChip(this)">Casual</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Platforms to publish on</label>
+        <div class="chip-row" id="platform-chips">
+          <div class="chip on" onclick="toggleChip(this)">Instagram</div>
+          <div class="chip" onclick="toggleChip(this)">Facebook</div>
+          <div class="chip on" onclick="toggleChip(this)">LinkedIn</div>
+          <div class="chip" onclick="toggleChip(this)">Twitter/X</div>
+          <div class="chip" onclick="toggleChip(this)">TikTok</div>
+          <div class="chip" onclick="toggleChip(this)">YouTube</div>
+        </div>
+      </div>
+      <button class="btn-auth" onclick="finishOnboard()">Enter BrandPilot →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div class="screen" id="screen-app">
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-text">Brand<span>Pilot</span></div>
+      </div>
+      <div class="brand-switcher">
+        <select class="brand-select" id="brand-select" onchange="switchBrand(this.value)">
+          <option value="lumina">☕ Lumina Coffee</option>
+          <option value="nova">💻 NovaTech Solutions</option>
+          <option value="bloom">🌿 Bloom Wellness</option>
+          <option value="urban">👟 Urban Edge Apparel</option>
+        </select>
+      </div>
+
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showTab('dashboard',this)"><span class="nav-item-icon">◈</span>Dashboard</div>
+      <div class="nav-item" onclick="showTab('create',this)"><span class="nav-item-icon">✦</span>AI Create</div>
+      <div class="nav-item" onclick="showTab('approval',this)"><span class="nav-item-icon">◎</span>Approval</div>
+      <div class="nav-item" onclick="showTab('calendar',this)"><span class="nav-item-icon">⬡</span>Calendar</div>
+
+      <div class="nav-section">Insights</div>
+      <div class="nav-item" onclick="showTab('analytics',this)"><span class="nav-item-icon">⊕</span>Analytics</div>
+      <div class="nav-item" onclick="showTab('brandkit',this)"><span class="nav-item-icon">◇</span>Brand Kit</div>
+
+      <div class="sidebar-bottom">
+        <div class="user-pill">
+          <div class="user-av" id="user-av">SA</div>
+          <div class="user-name" id="user-name-display">Sarah Ahmed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div id="tab-dashboard">
+        <div class="topbar">
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-actions">
+            <button class="btn-sm btn-outline" onclick="showTab('calendar',document.querySelector('.nav-item:nth-child(6)'))">View Calendar</button>
+            <button class="btn-sm btn-gold" onclick="showTab('create',document.querySelector('.nav-item:nth-child(5)'))">+ Create Content</button>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Total posts</div>
+              <div class="stat-val" id="stat-total">12</div>
+              <div class="stat-sub up">↑ 4 this week</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Approved</div>
+              <div class="stat-val" id="stat-approved">5</div>
+              <div class="stat-sub">Ready to publish</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">In review</div>
+              <div class="stat-val" id="stat-review">3</div>
+              <div class="stat-sub">Awaiting client</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Published</div>
+              <div class="stat-val" id="stat-published">4</div>
+              <div class="stat-sub up">↑ 28% reach</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">Recent content</div>
+          <div class="content-grid" id="content-list"></div>
+        </div>
+      </div>
+
+      <!-- AI CREATE -->
+      <div id="tab-create" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-title"><em>AI</em> Content Creator</div>
+        </div>
+        <div class="content-area">
+          <div class="create-grid">
+            <div class="panel">
+              <div class="panel-title">Generate content</div>
+
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Platform</div>
+              <div class="chip-row" id="gen-platform">
+                <div class="chip on" onclick="toggleSingle(this,'gen-platform')">Instagram</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-platform')">LinkedIn</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-platform')">Twitter/X</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-platform')">Facebook</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-platform')">TikTok</div>
+              </div>
+
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px;">Content type</div>
+              <div class="chip-row" id="gen-type">
+                <div class="chip on" onclick="toggleSingle(this,'gen-type')">Post</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-type')">Caption</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-type')">Script</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-type')">Carousel</div>
+                <div class="chip" onclick="toggleSingle(this,'gen-type')">Story</div>
+              </div>
+
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:4px;">What should this post be about?</div>
+              <textarea class="ai-textarea" id="gen-prompt" placeholder="e.g. Announce our new spring menu launch, highlight the Ethiopian single-origin roast…"></textarea>
+
+              <div style="font-size:11px;color:#444;margin-top:10px;padding:8px 10px;background:var(--gray2);border-radius:2px;">
+                Brand context: <span id="brand-context-label" style="color:var(--gold);">Lumina Coffee · Warm, artisanal, friendly</span>
+              </div>
+
+              <button class="btn-generate" id="gen-btn" onclick="generateContent()">✦ Generate with AI</button>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">Preview & edit</div>
+              <div class="output-box" id="gen-output">
+                <span class="output-placeholder">Your generated content will appear here…</span>
+              </div>
+              <div class="output-actions" id="gen-actions" style="display:none;">
+                <button class="act-btn btn-gold" onclick="addToQueue()" style="font-family:'DM Sans',sans-serif;">Add to Queue →</button>
+                <button class="act-btn btn-outline" style="background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;" onclick="generateContent()">Regenerate</button>
+                <button class="act-btn" style="background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;" onclick="copyOutput()">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPROVAL -->
+      <div id="tab-approval" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-title">Approval <em>Board</em></div>
+          <div class="topbar-actions">
+            <button class="btn-sm btn-outline" onclick="notify('Share link copied to clipboard ✓')">Copy Review Link</button>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="approval-board" id="approval-board"></div>
+        </div>
+      </div>
+
+      <!-- CALENDAR -->
+      <div id="tab-calendar" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-title">Content <em>Calendar</em></div>
+          <div style="font-size:13px;color:var(--muted);">March 2026</div>
+        </div>
+        <div class="content-area">
+          <div class="cal-grid">
+            <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div>
+            <div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div>
+            <div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div>
+            <div class="cal-day-name">Sat</div>
+          </div>
+          <div class="cal-grid" id="cal-grid" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="tab-analytics" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-title">Analytics <em>& Reports</em></div>
+          <div class="topbar-actions">
+            <button class="btn-sm btn-gold" onclick="notify('PDF report generated and ready to download ✓')">Export PDF Report</button>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="stats-row">
+            <div class="stat-card"><div class="stat-label">Total reach</div><div class="stat-val">24.8K</div><div class="stat-sub up">↑ 34% vs last month</div></div>
+            <div class="stat-card"><div class="stat-label">Engagement rate</div><div class="stat-val">6.2%</div><div class="stat-sub up">↑ Industry avg 2.1%</div></div>
+            <div class="stat-card"><div class="stat-label">Posts published</div><div class="stat-val">18</div><div class="stat-sub">This month</div></div>
+            <div class="stat-card"><div class="stat-label">Top platform</div><div class="stat-val" style="font-size:22px;margin-top:4px;">Instagram</div><div class="stat-sub up">↑ 42% reach</div></div>
+          </div>
+          <div class="analytics-grid">
+            <div class="chart-box">
+              <div class="chart-title">Weekly reach</div>
+              <div class="bar-chart" id="bar-chart"></div>
+            </div>
+            <div class="chart-box">
+              <div class="chart-title">Platform breakdown</div>
+              <div class="donut-wrap">
+                <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110">
+                  <circle cx="55" cy="55" r="40" fill="none" stroke="#1E1E1E" stroke-width="18"/>
+                  <circle cx="55" cy="55" r="40" fill="none" stroke="#C9A84C" stroke-width="18" stroke-dasharray="100 151" stroke-dashoffset="0" stroke-linecap="butt" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="40" fill="none" stroke="#7BA7FF" stroke-width="18" stroke-dasharray="60 191" stroke-dashoffset="-100" stroke-linecap="butt" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="40" fill="none" stroke="#4CAF7D" stroke-width="18" stroke-dasharray="40 211" stroke-dashoffset="-160" stroke-linecap="butt" transform="rotate(-90 55 55)"/>
+                </svg>
+                <div class="donut-legend">
+                  <div class="donut-item"><div class="donut-dot" style="background:#C9A84C;"></div>Instagram 40%</div>
+                  <div class="donut-item"><div class="donut-dot" style="background:#7BA7FF;"></div>LinkedIn 24%</div>
+                  <div class="donut-item"><div class="donut-dot" style="background:#4CAF7D;"></div>Facebook 16%</div>
+                  <div class="donut-item"><div class="donut-dot" style="background:#555;"></div>Other 20%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BRAND KIT -->
+      <div id="tab-brandkit" style="display:none;">
+        <div class="topbar">
+          <div class="topbar-title">Brand <em>Kit</em></div>
+          <div class="topbar-actions">
+            <button class="btn-sm btn-gold" onclick="notify('Brand kit saved ✓')">Save Changes</button>
+          </div>
+        </div>
+        <div class="content-area">
+          <div class="kit-grid">
+            <div class="kit-card">
+              <div class="kit-label">Primary colours</div>
+              <div class="color-swatches" id="brand-colors"></div>
+            </div>
+            <div class="kit-card">
+              <div class="kit-label">Typography</div>
+              <div class="font-preview" style="font-family:'Cormorant Garamond',serif;">Brand Heading</div>
+              <div class="font-name" style="margin-bottom:12px;">Cormorant Garamond · Display</div>
+              <div class="font-preview" style="font-size:16px;">Body copy text</div>
+              <div class="font-name">DM Sans · Body</div>
+            </div>
+            <div class="kit-card" style="grid-column:span 2;">
+              <div class="kit-label">Tone of voice</div>
+              <div class="tone-text" id="brand-tone-display">Warm, friendly, and artisanal. We tell stories about craftsmanship and community. Avoid corporate language — write like a knowledgeable friend who loves great coffee.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /app-shell -->
+</div><!-- /screen-app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">Post details</div>
+    <div class="modal-sub" id="modal-sub">Review and take action</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notif notif-gold" id="notif"></div>
+
+<script>
+// ── STATE ──
+const BRANDS = {
+  lumina: { name:'Lumina Coffee', tone:'Warm, artisanal, friendly', colors:['#C9A84C','#2A1810','#F8F6F1','#8B6340'], toneText:'Warm, friendly, and artisanal. We tell stories about craftsmanship and community. Avoid corporate language — write like a knowledgeable friend who loves great coffee.'},
+  nova:   { name:'NovaTech Solutions', tone:'Professional, innovative, precise', colors:['#4A6CF7','#0A0A0A','#F8F6F1','#1E3A8A'], toneText:'Professional, forward-thinking, and precise. Speak to business leaders. Use data and outcomes. Avoid jargon — be clear and credible.'},
+  bloom:  { name:'Bloom Wellness', tone:'Calm, nurturing, holistic', colors:['#7CB77A','#2D4A2B','#F8F6F1','#A8D5A2'], toneText:'Calm, nurturing, and holistic. Inspire without pressure. Use gentle, encouraging language. Focus on wellbeing and self-care journeys.'},
+  urban:  { name:'Urban Edge Apparel', tone:'Bold, street-smart, edgy', colors:['#2D2D2D','#E8E8E8','#C9A84C','#FF4444'], toneText:'Bold, street-smart, and edgy. Short sentences. Punch hard. No fluff. Speak to culture, not just fashion.'},
+};
+const POSTS_DATA = {
+  lumina:[
+    {id:1,emoji:'☕',platform:'Instagram',text:'Start your morning right ☕ Our single-origin Ethiopian roast is back — rich, floral, unforgettable. Limited batch. In-store only.',status:'approved',date:'Mar 15'},
+    {id:2,emoji:'🌿',platform:'LinkedIn',text:'We\'re proud to announce our partnership with 3 local farms — sustainable coffee, delivered with care. Read our full story.',status:'review',date:'Mar 16'},
+    {id:3,emoji:'✨',platform:'Twitter/X',text:'New roast. New ritual. Same obsession with quality. ☕',status:'draft',date:'Mar 18'},
+    {id:4,emoji:'📸',platform:'Facebook',text:'Behind every cup is a farmer, a roaster, a barista. Here\'s their story.',status:'published',date:'Mar 12'},
+  ],
+  nova:[
+    {id:5,emoji:'🤖',platform:'LinkedIn',text:'How AI is reshaping enterprise workflows in 2026 — our latest whitepaper is now live. Download free.',status:'draft',date:'Mar 17'},
+    {id:6,emoji:'📊',platform:'Twitter/X',text:'73% of enterprises say AI saves 10+ hours/week. Are you one of them?',status:'review',date:'Mar 18'},
+  ],
+  bloom:[
+    {id:7,emoji:'🌸',platform:'Instagram',text:'Breathe. Stretch. Repeat. Your daily 5-minute morning routine starts here 🌸',status:'approved',date:'Mar 15'},
+    {id:8,emoji:'🧘',platform:'Facebook',text:'Wellness isn\'t a destination — it\'s a daily choice. Which habit are you building this week?',status:'published',date:'Mar 11'},
+  ],
+  urban:[
+    {id:9,emoji:'👟',platform:'Instagram',text:'New drop. No warning. Link in bio.',status:'review',date:'Mar 18'},
+    {id:10,emoji:'🔥',platform:'Twitter/X',text:'Streets don\'t wait. Neither do we.',status:'approved',date:'Mar 16'},
+  ],
+};
+let currentBrand = 'lumina';
+let currentUser = { name:'Sarah Ahmed', agency:'Spark Social' };
+let generatedText = '';
+
+// ── SCREENS ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── AUTH ──
+function doSignup(){
+  const name = document.getElementById('signup-name').value.trim() || 'Sarah Ahmed';
+  const agency = document.getElementById('signup-agency').value.trim() || 'My Agency';
+  currentUser = { name, agency };
+  showScreen('screen-onboard');
+}
+function doLogin(){
+  showScreen('screen-app');
+  initApp();
+}
+function finishOnboard(){
+  const bname = document.getElementById('brand-name').value.trim();
+  if(bname) BRANDS.lumina.name = bname;
+  showScreen('screen-app');
+  initApp();
+}
+function selectPlan(el, plan){
+  document.querySelectorAll('.plan-opt').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function toggleChip(el){ el.classList.toggle('on'); }
+function toggleSingle(el, groupId){
+  document.querySelectorAll('#'+groupId+' .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── APP INIT ──
+function initApp(){
+  updateUserDisplay();
+  renderContentList();
+  renderCalendar();
+  renderApprovalBoard();
+  renderBarChart();
+  renderBrandColors();
+}
+function updateUserDisplay(){
+  const initials = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('user-av').textContent = initials;
+  document.getElementById('user-name-display').textContent = currentUser.name;
+}
+
+// ── TABS ──
+function showTab(tabId, navEl){
+  document.querySelectorAll('[id^="tab-"]').forEach(t=>t.style.display='none');
+  document.getElementById('tab-'+tabId).style.display='block';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl) navEl.classList.add('active');
+}
+
+// ── BRAND SWITCH ──
+function switchBrand(val){
+  currentBrand = val;
+  const b = BRANDS[val];
+  document.getElementById('brand-context-label').textContent = b.name+' · '+b.tone;
+  document.getElementById('brand-tone-display').textContent = b.toneText;
+  renderContentList();
+  renderApprovalBoard();
+  renderBrandColors();
+  updateStats();
+}
+function updateStats(){
+  const posts = POSTS_DATA[currentBrand]||[];
+  document.getElementById('stat-total').textContent = posts.length;
+  document.getElementById('stat-approved').textContent = posts.filter(p=>p.status==='approved').length;
+  document.getElementById('stat-review').textContent = posts.filter(p=>p.status==='review').length;
+  document.getElementById('stat-published').textContent = posts.filter(p=>p.status==='published').length;
+}
+
+// ── CONTENT LIST ──
+function renderContentList(){
+  const posts = POSTS_DATA[currentBrand]||[];
+  updateStats();
+  const el = document.getElementById('content-list');
+  el.innerHTML = posts.map(p=>`
+    <div class="content-card" onclick="openPost(${p.id})">
+      <div class="content-emoji">${p.emoji}</div>
+      <div class="content-body">
+        <div class="content-meta">
+          <span class="platform-badge">${p.platform}</span>
+          <span class="status-badge s-${p.status}">${{approved:'Approved',review:'In Review',draft:'Draft',published:'Published'}[p.status]}</span>
+          <span class="content-date">${p.date}</span>
+        </div>
+        <div class="content-text">${p.text.slice(0,90)}${p.text.length>90?'…':''}</div>
+      </div>
+      <div class="content-actions">
+        ${p.status==='draft'?`<button class="act-btn" style="background:rgba(201,168,76,.1);color:var(--gold);font-family:'DM Sans',sans-serif;" onclick="event.stopPropagation();changeStatus(${p.id},'review')">Submit →</button>`:''}
+        ${p.status==='review'?`<button class="act-btn" style="background:rgba(76,175,125,.1);color:var(--green);font-family:'DM Sans',sans-serif;" onclick="event.stopPropagation();changeStatus(${p.id},'approved')">Approve</button>`:''}
+        ${p.status==='approved'?`<button class="act-btn" style="background:rgba(123,167,255,.1);color:#7BA7FF;font-family:'DM Sans',sans-serif;" onclick="event.stopPropagation();changeStatus(${p.id},'published')">Publish</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function changeStatus(id, newStatus){
+  for(const brand in POSTS_DATA){
+    const p = POSTS_DATA[brand].find(p=>p.id===id);
+    if(p){ p.status=newStatus; break; }
+  }
+  renderContentList();
+  renderApprovalBoard();
+  const msgs = {review:'Sent for client review ✓',approved:'Content approved ✓',published:'Published successfully ✓'};
+  notify(msgs[newStatus]||'Status updated');
+}
+
+function openPost(id){
+  const p = Object.values(POSTS_DATA).flat().find(p=>p.id===id);
+  if(!p) return;
+  document.getElementById('modal-title').textContent = p.platform+' Post';
+  document.getElementById('modal-sub').textContent = p.date+' · '+({approved:'Approved',review:'In Review',draft:'Draft',published:'Published'}[p.status]);
+  document.getElementById('modal-body').innerHTML = `
+    <div style="background:var(--gray2);border:1px solid var(--border);border-radius:2px;padding:16px;font-size:14px;color:#bbb;line-height:1.8;margin-bottom:20px;">${p.text}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      ${p.status==='draft'?`<button class="btn-sm btn-gold" onclick="changeStatus(${p.id},'review');closeModal()">Submit for Review</button>`:''}
+      ${p.status==='review'?`<button class="btn-sm btn-gold" onclick="changeStatus(${p.id},'approved');closeModal()">Approve</button>`:''}
+      ${p.status==='approved'?`<button class="btn-sm btn-gold" onclick="changeStatus(${p.id},'published');closeModal()">Publish Now</button>`:''}
+      <button class="btn-sm btn-outline" onclick="closeModal()">Close</button>
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+// ── AI GENERATE ──
+async function generateContent(){
+  const prompt = document.getElementById('gen-prompt').value.trim();
+  if(!prompt){ notify('Please describe what this post should be about'); return; }
+  const platform = document.querySelector('#gen-platform .chip.on')?.textContent||'Instagram';
+  const type = document.querySelector('#gen-type .chip.on')?.textContent||'Post';
+  const brand = BRANDS[currentBrand];
+  const btn = document.getElementById('gen-btn');
+  const out = document.getElementById('gen-output');
+  btn.disabled=true; btn.textContent='Generating…';
+  out.innerHTML='<div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  document.getElementById('gen-actions').style.display='none';
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:`You are a social media content creator for the brand "${brand.name}". Tone: ${brand.tone}. Write a ${type.toLowerCase()} for ${platform}. Be concise, engaging and on-brand. Include relevant emojis. Add a call to action. Return ONLY the post content — no labels, no explanation.`,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data = await res.json();
+    generatedText = data.content?.map(c=>c.text||'').join('')||'Unable to generate. Please try again.';
+    out.innerHTML = `<div style="white-space:pre-wrap;line-height:1.8;">${generatedText}</div>`;
+    document.getElementById('gen-actions').style.display='flex';
+  }catch(e){
+    out.innerHTML='<span style="color:#CF6679;">Error connecting to AI. Check your API key is set up in Supabase.</span>';
+  }
+  btn.disabled=false; btn.textContent='✦ Generate with AI';
+}
+
+function addToQueue(){
+  if(!generatedText) return;
+  const platform = document.querySelector('#gen-platform .chip.on')?.textContent||'Instagram';
+  const newPost = {
+    id: Date.now(),
+    emoji:'✨',
+    platform,
+    text: generatedText,
+    status:'draft',
+    date:'Mar 20'
+  };
+  POSTS_DATA[currentBrand].unshift(newPost);
+  generatedText='';
+  document.getElementById('gen-output').innerHTML='<span class="output-placeholder">Your generated content will appear here…</span>';
+  document.getElementById('gen-actions').style.display='none';
+  document.getElementById('gen-prompt').value='';
+  renderContentList();
+  renderApprovalBoard();
+  notify('Content added to your queue ✓');
+  showTab('dashboard', document.querySelector('.nav-item'));
+  document.querySelector('.nav-item').classList.add('active');
+}
+
+function copyOutput(){
+  if(generatedText){ navigator.clipboard?.writeText(generatedText); notify('Copied to clipboard ✓'); }
+}
+
+// ── APPROVAL BOARD ──
+function renderApprovalBoard(){
+  const posts = POSTS_DATA[currentBrand]||[];
+  const cols = [
+    {key:'draft',label:'Draft',cls:'bc-draft'},
+    {key:'review',label:'In Review',cls:'bc-review'},
+    {key:'revision',label:'Revision',cls:'bc-revision'},
+    {key:'approved',label:'Approved',cls:'bc-approved'},
+  ];
+  document.getElementById('approval-board').innerHTML = cols.map(col=>`
+    <div class="board-col">
+      <div class="board-col-title ${col.cls}">${col.label} · ${posts.filter(p=>p.status===col.key).length}</div>
+      ${posts.filter(p=>p.status===col.key).map(p=>`
+        <div class="board-card" onclick="openPost(${p.id})">
+          <div class="board-card-plat">${p.emoji} ${p.platform}</div>
+          <div class="board-card-text">${p.text.slice(0,60)}…</div>
+          <div class="board-card-date">${p.date}</div>
+        </div>`).join('')||`<div style="font-size:12px;color:#333;text-align:center;padding:20px 0;">Empty</div>`}
+    </div>`).join('');
+}
+
+// ── CALENDAR ──
+function renderCalendar(){
+  const calPosts = Object.values(POSTS_DATA).flat();
+  const grid = document.getElementById('cal-grid');
+  const cells = [];
+  for(let i=0;i<35;i++){
+    const day = i - 5;
+    const isValid = day>=1 && day<=31;
+    const isToday = day===14;
+    const dayPosts = isValid ? calPosts.filter(p=>p.date===`Mar ${day}`) : [];
+    const cls = ['cal-cell'];
+    if(isToday) cls.push('today');
+    cells.push(`<div class="${cls.join(' ')}">
+      ${isValid?`<div class="cal-num${isToday?' today-num':''}">${day}</div>
+      ${dayPosts.slice(0,2).map(p=>{
+        const c = p.platform==='Instagram'?'cp-ig':p.platform==='LinkedIn'?'cp-li':'cp-tw';
+        return `<div class="cal-post ${c}">${p.platform.slice(0,2)}</div>`;
+      }).join('')}`:''}
+    </div>`);
+  }
+  grid.innerHTML = cells.join('');
+}
+
+// ── BAR CHART ──
+function renderBarChart(){
+  const weeks = ['W1','W2','W3','W4','W5'];
+  const vals = [3200,5800,4100,7200,6400];
+  const max = Math.max(...vals);
+  document.getElementById('bar-chart').innerHTML = weeks.map((w,i)=>`
+    <div class="bar-wrap">
+      <div class="bar" style="height:${Math.round(vals[i]/max*100)}%;background:${i===3?'var(--gold)':'var(--gray2)'};border:1px solid ${i===3?'var(--gold)':'var(--border)'};"></div>
+      <div class="bar-label">${w}</div>
+    </div>`).join('');
+}
+
+// ── BRAND COLORS ──
+function renderBrandColors(){
+  const colors = BRANDS[currentBrand].colors;
+  document.getElementById('brand-colors').innerHTML = colors.map(c=>`
+    <div>
+      <div class="swatch" style="background:${c};" title="${c}"></div>
+      <div class="swatch-name">${c}</div>
+    </div>`).join('');
+}
+
+// ── NOTIFICATION ──
+function notify(msg){
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),3000);
+}
+
+// ── CLOSE MODAL ON OVERLAY CLICK ──
+document.getElementById('modal').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', ()=>{
+  initApp();
+  document.getElementById('brand-select').value='lumina';
+});
+</script>
+</body>
+</html>

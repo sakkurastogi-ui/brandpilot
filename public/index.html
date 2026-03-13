@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrandPilot — AI Social Media Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #0A0A0A;
+  --white: #F8F6F1;
+  --gold: #C9A84C;
+  --gold-light: #E2C06A;
+  --gold-dim: rgba(201,168,76,0.15);
+  --gray: #1A1A1A;
+  --gray2: #2A2A2A;
+  --muted: #888;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden;}
+
+/* ── GRAIN ── */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.35;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:22px 64px;border-bottom:1px solid var(--gold-dim);backdrop-filter:blur(24px);background:rgba(10,10,10,.88);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;letter-spacing:.1em;color:var(--white);text-decoration:none;}
+.logo span{color:var(--gold);}
+.nav-links{display:flex;gap:32px;align-items:center;}
+.nav-links a{font-size:13px;color:var(--muted);text-decoration:none;letter-spacing:.04em;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+.btn-nav{background:var(--gold);color:var(--black);padding:9px 22px;border-radius:2px;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .15s;}
+.btn-nav:hover{background:var(--gold-light);transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 40px 100px;position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.07) 0%,transparent 65%);pointer-events:none;}
+.hero-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:560px;height:560px;border-radius:50%;border:1px solid var(--gold-dim);pointer-events:none;animation:spin 40s linear infinite;}
+.hero-ring2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:380px;height:380px;border-radius:50%;border:1px solid rgba(201,168,76,.07);pointer-events:none;animation:spin 28s linear infinite reverse;}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;display:flex;align-items:center;gap:14px;animation:up .9s ease both;}
+.eyebrow::before,.eyebrow::after{content:'';width:36px;height:1px;background:var(--gold);opacity:.5;}
+h1{font-family:'Cormorant Garamond',serif;font-size:clamp(54px,8vw,100px);font-weight:300;line-height:1.04;letter-spacing:-.01em;margin-bottom:28px;animation:up .9s .1s ease both;}
+h1 em{font-style:italic;color:var(--gold);}
+.hero-sub{font-size:16px;color:var(--muted);max-width:500px;line-height:1.85;margin-bottom:52px;animation:up .9s .2s ease both;}
+.ctas{display:flex;gap:14px;align-items:center;animation:up .9s .3s ease both;}
+.btn-primary{background:var(--gold);color:var(--black);padding:16px 38px;border-radius:2px;font-size:13px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .15s;}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);}
+.btn-ghost{color:var(--white);padding:16px 38px;border:1px solid rgba(248,246,241,.18);border-radius:2px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.trust{margin-top:72px;display:flex;gap:36px;align-items:center;font-size:12px;color:var(--muted);letter-spacing:.04em;animation:up .9s .4s ease both;flex-wrap:wrap;justify-content:center;}
+.trust-item{display:flex;align-items:center;gap:8px;}
+.trust-dot{width:5px;height:5px;border-radius:50%;background:var(--gold);}
+
+/* ── DIVIDER ── */
+.gold-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.2;}
+
+/* ── SECTIONS ── */
+.section{padding:100px 64px;max-width:1200px;margin:0 auto;}
+.section-label{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;}
+h2{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,62px);font-weight:300;line-height:1.08;margin-bottom:18px;}
+h2 em{font-style:italic;color:var(--gold);}
+.section-sub{font-size:15px;color:var(--muted);max-width:460px;line-height:1.85;}
+
+/* ── HOW IT WORKS ── */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--gold-dim);border-radius:2px;margin-top:64px;overflow:hidden;}
+.step{padding:36px 24px;border-right:1px solid var(--gold-dim);transition:background .3s;}
+.step:last-child{border-right:none;}
+.step:hover{background:rgba(201,168,76,.04);}
+.step-n{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:rgba(201,168,76,.18);line-height:1;margin-bottom:18px;}
+.step h4{font-size:13px;font-weight:500;margin-bottom:8px;}
+.step p{font-size:12px;color:var(--muted);line-height:1.7;}
+.step-tag{margin-top:14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);opacity:.65;}
+
+/* ── FEATURES ── */
+.features-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:64px;}
+.feat-list{display:flex;flex-direction:column;gap:30px;}
+.feat{display:flex;gap:18px;}
+.feat-icon{width:38px;height:38px;flex-shrink:0;border:1px solid rgba(201,168,76,.25);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.feat h4{font-size:14px;font-weight:500;margin-bottom:5px;}
+.feat p{font-size:12px;color:var(--muted);line-height:1.7;}
+.feat-mock{background:var(--gray);border:1px solid var(--gold-dim);border-radius:2px;padding:28px;overflow:hidden;position:relative;}
+.feat-mock::before{content:'';position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.08),transparent 65%);pointer-events:none;}
+.mock-topbar{display:flex;gap:6px;margin-bottom:20px;}
+.mock-dot{width:9px;height:9px;border-radius:50%;}
+.mock-post{background:rgba(0,0,0,.5);border:1px solid var(--gold-dim);border-radius:2px;padding:14px;margin-bottom:8px;}
+.mock-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.mock-av{width:26px;height:26px;border-radius:50%;background:var(--gold);opacity:.65;flex-shrink:0;}
+.mock-name{font-size:10px;color:var(--muted);}
+.mock-pill{margin-left:auto;font-size:9px;letter-spacing:.06em;padding:3px 8px;border-radius:1px;}
+.pill-green{background:rgba(100,200,120,.12);color:#72C97E;}
+.pill-gold{background:rgba(201,168,76,.12);color:var(--gold);}
+.mock-bar{height:8px;border-radius:1px;background:rgba(201,168,76,.12);margin-bottom:7px;}
+.mock-bar.g{background:rgba(201,168,76,.4);}
+
+/* ── PRICING ── */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:2px;margin-top:64px;overflow:hidden;}
+.price-card{background:var(--black);padding:44px 36px;position:relative;transition:background .3s;}
+.price-card:hover,.price-card.hot{background:#111;}
+.hot-badge{position:absolute;top:18px;right:18px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:var(--black);padding:4px 10px;border-radius:1px;}
+.price-tier{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.price-num{font-family:'Cormorant Garamond',serif;font-size:58px;font-weight:300;line-height:1;margin-bottom:4px;}
+.price-num sup{font-size:18px;vertical-align:top;margin-top:14px;display:inline-block;}
+.price-desc{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.price-divider{height:1px;background:var(--gold-dim);margin-bottom:24px;}
+.price-list{display:flex;flex-direction:column;gap:9px;margin-bottom:32px;}
+.price-list li{font-size:12px;color:var(--muted);list-style:none;display:flex;gap:9px;align-items:flex-start;}
+.price-list li::before{content:'✓';color:var(--gold);font-size:11px;flex-shrink:0;margin-top:2px;}
+.price-list li.off{color:#444;}
+.price-list li.off::before{content:'—';color:#333;}
+.btn-price{width:100%;padding:13px;border-radius:2px;font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:block;text-align:center;transition:all .2s;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;}
+.btn-price-gold{background:var(--gold);color:var(--black);}
+.btn-price-gold:hover{background:var(--gold-light);}
+.btn-price-outline{background:transparent;color:var(--white);border:1px solid rgba(248,246,241,.15);}
+.btn-price-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+/* ── TESTIMONIALS ── */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--gold-dim);border:1px solid var(--gold-dim);border-radius:2px;margin-top:64px;overflow:hidden;}
+.testi{background:var(--black);padding:36px 30px;transition:background .3s;}
+.testi:hover{background:#0f0f0f;}
+.testi-quote{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:300;font-style:italic;line-height:1.65;margin-bottom:22px;color:var(--white);}
+.testi-author{font-size:11px;color:var(--muted);letter-spacing:.06em;}
+.testi-author strong{color:var(--gold);display:block;font-weight:500;margin-bottom:2px;}
+
+/* ── FAQ ── */
+.faq-list{margin-top:52px;display:flex;flex-direction:column;gap:0;border:1px solid var(--gold-dim);border-radius:2px;overflow:hidden;}
+.faq-item{border-bottom:1px solid var(--gold-dim);}
+.faq-item:last-child{border-bottom:none;}
+.faq-q{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:14px;font-weight:400;transition:color .2s;gap:16px;}
+.faq-q:hover{color:var(--gold);}
+.faq-icon{color:var(--gold);font-size:18px;flex-shrink:0;transition:transform .3s;}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .3s;font-size:13px;color:var(--muted);line-height:1.8;padding:0 28px;}
+.faq-item.open .faq-a{max-height:200px;padding:0 28px 22px;}
+.faq-item.open .faq-icon{transform:rotate(45deg);}
+
+/* ── CTA BANNER ── */
+.cta-banner{margin:0 64px 80px;border:1px solid var(--gold-dim);border-radius:2px;padding:72px 64px;text-align:center;position:relative;overflow:hidden;}
+.cta-banner::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(201,168,76,.07) 0%,transparent 65%);pointer-events:none;}
+.cta-banner h2{margin-bottom:16px;}
+.cta-banner p{font-size:15px;color:var(--muted);margin-bottom:40px;}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--gold-dim);padding:44px 64px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+.footer-logo{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;letter-spacing:.1em;color:var(--white);}
+.footer-logo span{color:var(--gold);}
+.footer-links{display:flex;gap:28px;}
+.footer-links a{font-size:12px;color:var(--muted);text-decoration:none;letter-spacing:.04em;transition:color .2s;}
+.footer-links a:hover{color:var(--gold);}
+.footer-copy{font-size:11px;color:#444;letter-spacing:.04em;}
+
+/* ── ANIMATIONS ── */
+@keyframes up{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Brand<span>Pilot</span></a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="#pricing" class="btn-nav">Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring2"></div>
+  <div class="eyebrow">AI-Powered Social Media Automation</div>
+  <h1>Your brand.<br><em>Automated.</em> Elevated.</h1>
+  <p class="hero-sub">BrandPilot writes, designs, approves and publishes your social content across every platform — so you can focus on growing your business.</p>
+  <div class="ctas">
+    <a href="#pricing" class="btn-primary">Start Free — 14 Days</a>
+    <a href="#how" class="btn-ghost">See How It Works</a>
+  </div>
+  <div class="trust">
+    <div class="trust-item"><div class="trust-dot"></div>No credit card required</div>
+    <div class="trust-item"><div class="trust-dot"></div>Set up in 5 minutes</div>
+    <div class="trust-item"><div class="trust-dot"></div>Cancel anytime</div>
+    <div class="trust-item"><div class="trust-dot"></div>10+ platforms supported</div>
+  </div>
+</section>
+
+<div class="gold-line"></div>
+
+<!-- HOW IT WORKS -->
+<div id="how">
+<div class="section reveal">
+  <div class="section-label">How it works</div>
+  <h2>From brief to <em>published</em><br>in minutes</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">01</div>
+      <h4>Set your brand kit</h4>
+      <p>Upload your logo, colours, fonts and tone of voice. BrandPilot remembers your brand forever.</p>
+      <div class="step-tag">One time setup</div>
+    </div>
+    <div class="step">
+      <div class="step-n">02</div>
+      <h4>AI writes your content</h4>
+      <p>Tell BrandPilot what to post about. It writes captions, scripts and hooks — in your brand voice.</p>
+      <div class="step-tag">Claude AI</div>
+    </div>
+    <div class="step">
+      <div class="step-n">03</div>
+      <h4>Design in seconds</h4>
+      <p>Auto-generate on-brand graphics and infographics using your brand kit templates.</p>
+      <div class="step-tag">Canva integration</div>
+    </div>
+    <div class="step">
+      <div class="step-n">04</div>
+      <h4>Client approves</h4>
+      <p>Share a review link. Client leaves feedback and approves — no account needed on their end.</p>
+      <div class="step-tag">Approval workflow</div>
+    </div>
+    <div class="step">
+      <div class="step-n">05</div>
+      <h4>Auto-publishes</h4>
+      <p>Approved content goes live on all platforms at the perfect time — automatically.</p>
+      <div class="step-tag">All 6 platforms</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="gold-line"></div>
+
+<!-- FEATURES -->
+<div id="features">
+<div class="section reveal">
+  <div class="section-label">Features</div>
+  <h2>Everything your agency<br>needs to <em>scale</em></h2>
+  <div class="features-wrap">
+    <div class="feat-list">
+      <div class="feat">
+        <div class="feat-icon">✦</div>
+        <div>
+          <h4>Multi-brand workspace</h4>
+          <p>Manage unlimited client brands from one dashboard. Each brand gets its own isolated kit, calendar and workflow.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">◈</div>
+        <div>
+          <h4>AI content engine</h4>
+          <p>Claude AI writes platform-specific posts, captions, scripts and carousels — all trained on your brand's tone of voice.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⬡</div>
+        <div>
+          <h4>Client approval portal</h4>
+          <p>Share a magic link with clients. They review, comment and approve content — no login required on their side.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">◎</div>
+        <div>
+          <h4>White-label reports</h4>
+          <p>Auto-generate PDF performance reports branded with your agency logo. Send to clients in one click every month.</p>
+        </div>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⊕</div>
+        <div>
+          <h4>Smart scheduler</h4>
+          <p>AI recommends the best time to post for each platform and each audience. Schedule months ahead in minutes.</p>
+        </div>
+      </div>
+    </div>
+    <div class="feat-mock">
+      <div class="mock-topbar">
+        <div class="mock-dot" style="background:#FF5F5F;"></div>
+        <div class="mock-dot" style="background:#FFBE2E;"></div>
+        <div class="mock-dot" style="background:#2ACA44;"></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);letter-spacing:.08em;margin-bottom:14px;">CONTENT QUEUE — LUMINA COFFEE</div>
+      <div class="mock-post">
+        <div class="mock-row">
+          <div class="mock-av"></div>
+          <div class="mock-name">Instagram · Mar 15</div>
+          <div class="mock-pill pill-green">Approved</div>
+        </div>
+        <div class="mock-bar g" style="width:75%;"></div>
+        <div class="mock-bar" style="width:55%;"></div>
+      </div>
+      <div class="mock-post">
+        <div class="mock-row">
+          <div class="mock-av" style="background:#888;"></div>
+          <div class="mock-name">LinkedIn · Mar 16</div>
+          <div class="mock-pill pill-gold">In Review</div>
+        </div>
+        <div class="mock-bar g" style="width:90%;"></div>
+        <div class="mock-bar" style="width:60%;"></div>
+      </div>
+      <div class="mock-post">
+        <div class="mock-row">
+          <div class="mock-av" style="background:#555;"></div>
+          <div class="mock-name">Twitter/X · Mar 17</div>
+          <div class="mock-pill" style="background:rgba(255,255,255,.05);color:#555;">Draft</div>
+        </div>
+        <div class="mock-bar" style="width:80%;"></div>
+        <div class="mock-bar" style="width:45%;"></div>
+      </div>
+      <div style="margin-top:18px;display:flex;justify-content:space-between;font-size:10px;color:var(--muted);">
+        <span>3 posts this week</span>
+        <span style="color:var(--gold);">↑ 42% engagement</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="gold-line"></div>
+
+<!-- PRICING -->
+<div id="pricing">
+<div class="section reveal">
+  <div class="section-label">Pricing</div>
+  <h2>Simple pricing.<br><em>Serious</em> results.</h2>
+  <p class="section-sub">Start free for 14 days. No credit card required. Upgrade only when you're ready.</p>
+  <div class="pricing-grid">
+    <!-- STARTER -->
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-num"><sup>$</sup>29</div>
+      <div class="price-desc">per month · 1 brand · 1 user</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li>3 social platforms</li>
+        <li>50 AI posts per month</li>
+        <li>Content calendar</li>
+        <li>Basic analytics</li>
+        <li>Email support</li>
+        <li class="off">Approval workflow</li>
+        <li class="off">White-label reports</li>
+        <li class="off">Multi-brand</li>
+      </ul>
+      <a href="#" class="btn-price btn-price-outline">Start Free Trial</a>
+    </div>
+    <!-- PRO -->
+    <div class="price-card hot">
+      <div class="hot-badge">Most Popular</div>
+      <div class="price-tier">Pro</div>
+      <div class="price-num"><sup>$</sup>99</div>
+      <div class="price-desc">per month · 5 brands · 3 users</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li>All 6 platforms</li>
+        <li>300 AI posts per month</li>
+        <li>Approval workflow</li>
+        <li>Client review links</li>
+        <li>White-label reports</li>
+        <li>Content calendar</li>
+        <li>Priority support</li>
+        <li class="off">Custom domain</li>
+      </ul>
+      <a href="#" class="btn-price btn-price-gold">Start Free Trial</a>
+    </div>
+    <!-- AGENCY -->
+    <div class="price-card">
+      <div class="price-tier">Agency</div>
+      <div class="price-num"><sup>$</sup>299</div>
+      <div class="price-desc">per month · unlimited brands · 10 users</div>
+      <div class="price-divider"></div>
+      <ul class="price-list">
+        <li>Everything in Pro</li>
+        <li>Unlimited AI posts</li>
+        <li>Custom domain</li>
+        <li>White-label platform</li>
+        <li>API access</li>
+        <li>Dedicated onboarding</li>
+        <li>SLA support</li>
+        <li>Quarterly strategy call</li>
+      </ul>
+      <a href="#" class="btn-price btn-price-outline">Book a Demo</a>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:20px;">All plans include a 14-day free trial · No credit card required · Cancel anytime</p>
+</div>
+</div>
+
+<div class="gold-line"></div>
+
+<!-- TESTIMONIALS -->
+<div class="section reveal">
+  <div class="section-label">Social proof</div>
+  <h2>Trusted by agencies<br>and brands <em>worldwide</em></h2>
+  <div class="testi-grid">
+    <div class="testi">
+      <div class="testi-quote">"BrandPilot cut our content production time by 80%. We went from spending 3 days per client to under 4 hours. It's the best investment we've made for our agency."</div>
+      <div class="testi-author"><strong>Sarah M.</strong>Founder, Spark Social Agency</div>
+    </div>
+    <div class="testi">
+      <div class="testi-quote">"The approval workflow alone is worth the price. Clients love the review link — no more endless email chains. Our turnaround is now same-day."</div>
+      <div class="testi-author"><strong>James K.</strong>Head of Marketing, NovaTech Solutions</div>
+    </div>
+    <div class="testi">
+      <div class="testi-quote">"We manage 18 brands with a team of 3. BrandPilot makes it feel effortless. The AI writing is scarily good — it actually sounds like our clients."</div>
+      <div class="testi-author"><strong>Priya D.</strong>Director, The Brand Studio</div>
+    </div>
+  </div>
+</div>
+
+<div class="gold-line"></div>
+
+<!-- FAQ -->
+<div id="faq">
+<div class="section reveal">
+  <div class="section-label">FAQ</div>
+  <h2>Questions <em>answered</em></h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Do I need any technical knowledge to use BrandPilot? <span class="faq-icon">+</span></div>
+      <div class="faq-a">None at all. BrandPilot is built for marketers, not developers. If you can use Canva or Google Docs, you can use BrandPilot. Setup takes under 5 minutes.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Which social media platforms does BrandPilot support? <span class="faq-icon">+</span></div>
+      <div class="faq-a">BrandPilot supports Instagram, Facebook, LinkedIn, Twitter/X, TikTok, and YouTube. All plans include at least 3 platforms, with full access on Pro and Agency plans.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">How does the AI writing actually work? <span class="faq-icon">+</span></div>
+      <div class="faq-a">BrandPilot uses Claude AI — one of the most advanced language models available. You set your brand's tone of voice once, and every piece of content it writes sounds authentically like your brand. It learns your style over time.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can my clients review and approve content without an account? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes. You send clients a shareable review link. They can view content, leave comments, and click Approve — all without creating an account. It's seamless for them.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What happens after my free trial ends? <span class="faq-icon">+</span></div>
+      <div class="faq-a">After 14 days you choose a plan and enter your payment details. If you don't upgrade, your account is paused — your data is never deleted. You can resume anytime.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Can I manage multiple client brands on one account? <span class="faq-icon">+</span></div>
+      <div class="faq-a">Yes — this is BrandPilot's core strength. Pro plans include 5 brands, Agency includes unlimited. Each brand has its own isolated workspace, brand kit, and content calendar.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CTA BANNER -->
+<div class="cta-banner reveal">
+  <div class="section-label" style="justify-content:center;display:flex;">Get started today</div>
+  <h2>Ready to <em>automate</em><br>your social media?</h2>
+  <p>Join hundreds of agencies and businesses that save 20+ hours every week with BrandPilot.</p>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="#pricing" class="btn-primary">Start Free — 14 Days</a>
+    <a href="#" class="btn-ghost">Book a Demo</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="gold-line"></div>
+<footer>
+  <div class="footer-logo">Brand<span>Pilot</span></div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Support</a>
+    <a href="#">Blog</a>
+  </div>
+  <div class="footer-copy">© 2026 BrandPilot. All rights reserved.</div>
+</footer>
+
+<script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// FAQ toggle
+function toggleFaq(el){
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+</script>
+</body>
+</html>
